@@ -5,7 +5,10 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --bg: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-card: var(--bg);
   --bg-subtle: #f8fafc;
   --bg-tint: #f1f5f9;
   --text-primary: #1a1d21;
@@ -13,10 +16,13 @@
   --text-muted: #5b6573;
   --accent: #1e3a5f;
   --accent-hover: #132742;
+  --on-accent: #ffffff;
   --accent-soft: #edf3f9;
   --accent-border: #c9d9ea;
   --border: #e5e8ec;
   --border-strong: #cfd6de;
+  --control-border: #7d8c9d;
+  --menu-shadow: rgba(15, 23, 42, 0.06);
 
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -31,6 +37,43 @@
   --radius-md: 6px;
 }
 
+/* Keep the light palette for printing, regardless of the screen theme. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101722;
+    --bg-header: rgba(16, 23, 34, 0.94);
+    --bg-card: #162130;
+    --bg-subtle: #1c293a;
+    --bg-tint: #384960;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #a8b8cb;
+    --accent: #95c6ff;
+    --accent-hover: #c4dfff;
+    --on-accent: #0e1c2d;
+    --accent-soft: #203855;
+    --accent-border: #6489b0;
+    --border: #61758d;
+    --border-strong: #8094ad;
+    --menu-shadow: rgba(0, 0, 0, 0.3);
+  }
+
+  :root[data-theme="dark"] .main-content :is(p, h4, li) a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media screen and (prefers-contrast: more) {
+  :root[data-theme] {
+    --border: var(--text-muted);
+    --border-strong: var(--text-secondary);
+    --control-border: var(--text-muted);
+    --accent-border: var(--accent);
+  }
+}
+
 /* Base Reset */
 *,
 *::before,
@@ -42,6 +85,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-height) + 24px);
   font-size: 16px;
+}
+
+.theme-changing * {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -97,7 +144,7 @@ button:focus-visible {
   top: -100px;
   left: 16px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   padding: 8px 14px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -107,7 +154,7 @@ button:focus-visible {
 
 .skip-link:focus {
   top: 12px;
-  color: #ffffff;
+  color: var(--on-accent);
   text-decoration: none;
 }
 
@@ -119,7 +166,7 @@ button:focus-visible {
   top: 0;
   z-index: 100;
   height: var(--nav-height);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--bg-header);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
@@ -177,8 +224,9 @@ button:focus-visible {
 
 .nav-toggle {
   display: none;
+  margin-left: auto;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
   color: var(--text-primary);
@@ -189,7 +237,55 @@ button:focus-visible {
 
 .nav-toggle:hover {
   background: var(--bg-subtle);
-  border-color: var(--border-strong);
+  border-color: var(--accent);
+}
+
+.theme-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 0.855rem var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-track {
+  display: flex;
+  width: 36px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+}
+
+.theme-track::before {
+  content: "";
+  border: 6px solid currentColor;
+  border-radius: 50%;
+}
+
+.theme-toggle:hover .theme-track {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.theme-toggle[aria-checked="true"] .theme-track {
+  justify-content: flex-end;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.theme-toggle[aria-checked="true"]:hover .theme-track {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 /* ==========================================================================
@@ -353,20 +449,20 @@ button:focus-visible {
 
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
 .btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .btn-secondary {
-  background: #ffffff;
+  background: var(--bg);
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--control-border);
 }
 
 .btn-secondary:hover {
@@ -378,14 +474,14 @@ button:focus-visible {
 .btn-subtle {
   background: var(--bg-subtle);
   color: var(--text-secondary);
-  border-color: var(--border);
+  border-color: var(--control-border);
   padding: 6px 11px;
   font-size: 0.8rem;
 }
 
 .btn-subtle:hover {
   background: var(--accent-soft);
-  border-color: var(--accent-border);
+  border-color: var(--accent);
   color: var(--accent);
 }
 
@@ -668,7 +764,7 @@ button:focus-visible {
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 .industry-item p {
@@ -691,7 +787,7 @@ button:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 20px 22px;
-  background: #ffffff;
+  background: var(--bg-card);
   transition: border-color 0.15s ease;
 }
 
@@ -859,7 +955,7 @@ button:focus-visible {
 
 .bibtex-box {
   margin-top: 12px;
-  background: #ffffff;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
@@ -1040,7 +1136,7 @@ button:focus-visible {
   font-family: var(--font-mono);
   font-size: 0.92rem;
   color: var(--text-primary);
-  background: #ffffff;
+  background: var(--bg);
   border: 1px solid var(--border);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
@@ -1134,6 +1230,24 @@ button:focus-visible {
 /* ==========================================================================
    Responsive Breakpoints (Tablet & Mobile)
    ========================================================================== */
+@media (min-width: 769px) and (max-width: 980px) {
+  .nav-container {
+    padding: 0 18px;
+    gap: 12px;
+  }
+
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 3px 0;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+}
+
 @media (max-width: 920px) {
   .page-shell {
     grid-template-columns: 1fr;
@@ -1192,13 +1306,13 @@ button:focus-visible {
     top: var(--nav-height);
     left: 0;
     right: 0;
-    background: #ffffff;
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     flex-direction: column;
     align-items: stretch;
     gap: 0;
     padding: 8px 18px 14px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 8px 20px var(--menu-shadow);
   }
 
   .nav-links.is-open {
@@ -1206,7 +1320,9 @@ button:focus-visible {
   }
 
   .nav-links a {
-    padding: 10px 4px;
+    display: block;
+    width: fit-content;
+    padding: 1px 4px;
     border-bottom: 1px solid var(--bg-tint);
   }
 
