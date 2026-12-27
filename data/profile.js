@@ -65,7 +65,7 @@ window.ACADEMIC_PROFILE = {
   "Multimodal AI",
   "Computer Vision",
   "Natural Language Processing",
-  "Trustworthy AI"
+  "Trustworthy AI",
   "Healthcare AI"
   ],
 
